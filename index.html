@@ -30,9 +30,10 @@
       <div class="carte accueil">
         <div class="logo">RG</div>
         <h1>RG Jour J</h1>
-        <p>Sur le Mac, dans RG : page <b>Jour J</b> → <b>Préparer l'iPhone</b>, puis envoyez le fichier par AirDrop.</p>
-        <p>Ici : <b>Charger la journée</b> et choisissez le fichier (app Fichiers, dossier Téléchargements).</p>
-        <label class="bouton principal">Charger la journée<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
+        <p>Sur le Mac, dans RG : page <b>Jour J</b> → <b>Préparer l'iPhone</b> (la journée d'un projet), ou Bureau → Intermittence → <b>Mes dispos → iPhone</b>, puis envoyez le fichier par AirDrop.</p>
+        <p>Ici : <b>Charger un fichier RG</b> et choisissez-le (app Fichiers, dossier Téléchargements).</p>
+        <label class="bouton principal">Charger un fichier RG<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
+        <button type="button" class="bouton" id="btn-ouvrir-dispos">📅 Mes dispos et options</button>
       </div>
     </section>
 
@@ -71,6 +72,27 @@
       <p class="petit">« Arrivée » et « Départ » notent l'heure du moment ; touchez une heure pour la corriger (un départ avant l'arrivée = le lendemain). Pause en minutes. Équipe embauchée uniquement.</p>
     </section>
 
+    <!-- Dispos : mes occupations, intermittence, options posées au téléphone -->
+    <section id="vue-dispos" class="vue" hidden>
+      <div id="dispo-inter" class="carte inter" hidden></div>
+      <button type="button" class="bouton principal" id="btn-option">＋ Poser une option</button>
+      <div class="carte calendrier">
+        <div class="mois-nav">
+          <button type="button" class="icone" id="mois-prec" aria-label="Mois précédent">‹</button>
+          <b id="mois-titre"></b>
+          <button type="button" class="icone" id="mois-suiv" aria-label="Mois suivant">›</button>
+        </div>
+        <div class="jours-semaine"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div id="grille" class="grille"></div>
+        <div class="legende petit"><span><i class="l-occupe"></i>Travail</span><span><i class="l-option"></i>Option</span><span><i class="l-rdv"></i>Rendez-vous, perso</span></div>
+      </div>
+      <div class="entete-liste"><h2 id="jour-titre"></h2><button type="button" class="lien" id="btn-option-jour">＋ Option ce jour</button></div>
+      <div id="jour-detail" class="liste"></div>
+      <div class="entete-liste"><h2>Options posées sur l'iPhone</h2><span id="options-etat" class="petit a-envoyer"></span></div>
+      <div id="options" class="liste"></div>
+      <p class="petit" id="dispos-info"></p>
+    </section>
+
     <!-- Contacts -->
     <section id="vue-contacts" class="vue" hidden>
       <h2>Qui est là</h2>
@@ -92,17 +114,39 @@
     <button data-vue="main"><span>📋</span>Main courante</button>
     <button data-vue="heures"><span>🕘</span>Heures</button>
     <button data-vue="contacts"><span>☎︎</span>Contacts</button>
+    <button data-vue="dispos"><span>📅</span>Dispos</button>
   </nav>
 
   <!-- Menu -->
   <div id="menu" class="voile" hidden>
     <div class="feuille">
       <button id="btn-sync" class="bouton principal">⇅ Sync : envoyer au Mac</button>
-      <p class="petit">Crée un fichier avec vos messages et vos heures pointées ; choisissez AirDrop vers le Mac, puis dans RG : Main courante ou Pointage → Importer depuis l'iPhone. Vous pouvez synchroniser plusieurs fois : pas de doublon.</p>
-      <label class="bouton">Charger une autre journée<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
+      <p class="petit">Crée un fichier avec vos messages, vos heures pointées et vos options ; choisissez AirDrop vers le Mac, puis dans RG : Main courante, Pointage, Bureau → Prospection ou Intermittence → Importer depuis l'iPhone. Vous pouvez synchroniser plusieurs fois : pas de doublon.</p>
+      <label class="bouton">Charger un fichier RG (journée ou dispos)<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
       <button id="btn-fermer-menu" class="bouton discret">Fermer</button>
       <p class="petit version" id="version"></p>
     </div>
+  </div>
+
+  <!-- Poser une option -->
+  <div id="feuille-option" class="voile" hidden>
+    <form id="form-option" class="feuille formulaire">
+      <b class="titre-feuille">Poser une option</b>
+      <div class="deux-champs">
+        <label>Du<input type="date" id="opt-debut" required /></label>
+        <label>Au<input type="date" id="opt-fin" /></label>
+      </div>
+      <div id="opt-conflits"></div>
+      <label>Employeur / organisme<input id="opt-organisme" autocomplete="organization" placeholder="Ex. Théâtre de la Croix-Rousse" /></label>
+      <label>Pour quoi<input id="opt-libelle" placeholder="Ex. Régie générale, festival d'été" /></label>
+      <div class="deux-champs">
+        <label>Contact<input id="opt-contact" autocomplete="name" placeholder="Nom" /></label>
+        <label>Téléphone<input id="opt-tel" type="tel" autocomplete="tel" /></label>
+      </div>
+      <label>Notes<textarea id="opt-notes" rows="2" placeholder="Horaires, tarif, à rappeler…"></textarea></label>
+      <button class="bouton principal" type="submit">Enregistrer l'option</button>
+      <button class="bouton discret" type="button" id="btn-annuler-option">Annuler</button>
+    </form>
   </div>
 
   <div id="toast" class="toast" hidden></div>

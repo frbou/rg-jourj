@@ -55,7 +55,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: 
 .sev:first-child { border-left: 0; }
 .sev.actif { background: var(--c); color: #fff; font-weight: 700; }
 textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); background: var(--fond2); border: 1px solid var(--ligne); border-radius: 10px; padding: 10px 12px; resize: vertical; }
-.entete-liste { display: flex; justify-content: space-between; align-items: baseline; }
+.entete-liste { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
 .message { border-left: 5px solid var(--c); }
 .message .ico { font-size: 20px; }
 .pastille { font-size: 11px; font-weight: 700; color: #fff; background: var(--c); border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
@@ -90,3 +90,48 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 .mini { border: 1px solid var(--ligne); background: var(--fond2); color: var(--encre); border-radius: 8px; padding: 8px 12px; font: inherit; font-weight: 600; font-size: 15px; }
 .mini.principal { background: var(--ok); border-color: var(--ok); color: #fff; }
 .alerte { color: #b7791f; font-size: 13px; font-weight: 700; margin-top: 6px; }
+
+/* ---------- Dispos ---------- */
+.inter .chiffres { display: flex; align-items: baseline; gap: 6px; }
+.inter .chiffres b { font-size: 26px; }
+.jauge { height: 10px; background: var(--fond2); border-radius: 99px; overflow: hidden; display: flex; margin: 8px 0 6px; }
+.jauge .acquis { background: var(--accent); }
+.jauge .prevu { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, transparent 3px 6px); opacity: 0.6; }
+.inter.ok .chiffres b { color: var(--ok); }
+.calendrier { padding: 10px 10px 12px; margin-top: 10px; }
+.mois-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.mois-nav b { font-size: 17px; text-transform: capitalize; }
+.mois-nav .icone { color: var(--accent); font-size: 30px; padding: 0 12px; }
+.jours-semaine, .grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.jours-semaine span { text-align: center; font-size: 11px; font-weight: 700; color: var(--doux); padding: 2px 0; }
+.jour-cel { position: relative; aspect-ratio: 1 / 1; border: 0; border-radius: 9px; background: var(--fond2); color: var(--encre); font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
+.jour-cel.hors { visibility: hidden; }
+.jour-cel.passe { opacity: 0.4; }
+.jour-cel.occupe { background: var(--accent); color: #fff; font-weight: 700; }
+.jour-cel.option { background: repeating-linear-gradient(45deg, #d69e2e 0 4px, var(--fond2) 4px 8px); font-weight: 700; }
+.jour-cel.occupe.option { background: var(--accent); }
+.jour-cel .point { position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #1f5fa8; }
+.jour-cel.occupe .point { background: #fff; }
+.jour-cel.aujourdhui { outline: 2px solid var(--encre); outline-offset: -2px; }
+.jour-cel.choisi { box-shadow: 0 0 0 3px #1f5fa8; }
+.legende { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.legende i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.l-occupe { background: var(--accent); }
+.l-option { background: repeating-linear-gradient(45deg, #d69e2e 0 3px, transparent 3px 6px); border: 1px solid #d69e2e; }
+.l-rdv { background: #1f5fa8; border-radius: 50% !important; }
+.lien { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; padding: 6px 4px; }
+.occ { border-left: 5px solid var(--c); }
+.occ .genre { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c); }
+.libre { text-align: center; color: var(--ok); font-weight: 700; padding: 14px; }
+.formulaire { display: flex; flex-direction: column; gap: 10px; max-height: 92vh; overflow-y: auto; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--doux); font-weight: 600; }
+.formulaire input { font: inherit; font-size: 16px; color: var(--encre); background: var(--fond2); border: 1px solid var(--ligne); border-radius: 10px; padding: 10px 12px; width: 100%; -webkit-appearance: none; }
+.deux-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.titre-feuille { font-size: 18px; }
+.conflit { background: #fdf3e1; color: #7a5413; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.conflit.dur { background: var(--accent-doux); color: var(--accent); }
+.dispo-ok { background: #e6f4ea; color: var(--ok); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .conflit { background: #3a2f1c; color: #f0c674; } .dispo-ok { background: #1d3325; } }
+
+#vue-dispos { overflow-x: hidden; }
+.jour-cel { min-width: 0; }
