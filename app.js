@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync »). Aucune donnée ne quitte l'iPhone
 // autrement que par un fichier que vous partagez vous-même.
 'use strict'
-const VERSION_APP = '1.2.1'
+const VERSION_APP = '1.2.2'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
