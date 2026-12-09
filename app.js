@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync »). Aucune donnée ne quitte l'iPhone
 // autrement que par un fichier que vous partagez vous-même.
 'use strict'
-const VERSION_APP = '1.1.0'
+const VERSION_APP = '1.1.1'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -297,7 +297,7 @@ function depart(x, p) {
   toast(`Départ de ${p.nom} à ${x.fin.slice(11, 16)} (${fmtH(duree(x))})`)
 }
 function supprimerPlage(x) {
-  if (!confirm('Supprimer cette plage ?')) return
+  if (!confirm(`Supprimer cette plage (${x.debut.slice(11, 16)}${x.fin ? '–' + x.fin.slice(11, 16) : ', en cours'}) ?`)) return
   etat.plages = etat.plages.filter((y) => y.id !== x.id)
   etat.supprimees.push(x.id)
   modifie()
@@ -334,8 +334,8 @@ function afficherHeures() {
             ? heureInput(x.fin.slice(11, 16), 'Départ', (ev) => { if (ev.target.value) { x.fin = finDepuisHeure(x.debut, ev.target.value); modifie() } })
             : el('button', { type: 'button', class: 'mini principal', onclick: () => depart(x, p) }, 'Départ'),
           x.fin && x.fin.slice(0, 10) > x.debut.slice(0, 10) ? el('span', { class: 'petit' }, '+1') : null,
+          el('button', { type: 'button', class: 'suppr-plage', 'aria-label': 'Supprimer la plage', onclick: () => supprimerPlage(x) }, '✕'),
           el('label', { class: 'pause' }, el('input', { type: 'number', inputmode: 'numeric', min: '0', step: '5', value: x.pauseMin || 0, 'aria-label': 'Pause (min)', onchange: (ev) => { x.pauseMin = Math.max(0, Number(ev.target.value) || 0); modifie() } }), el('span', { class: 'petit' }, 'min')),
-          el('button', { type: 'button', class: 'suppr', 'aria-label': 'Supprimer la plage', onclick: () => supprimerPlage(x) }, '✕'),
         ),
       ),
       hReel > max ? el('div', { class: 'alerte' }, `⚠ ${fmtH(hReel)} : plus de ${max} h dans la journée`) : null,

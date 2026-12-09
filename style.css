@@ -78,7 +78,9 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 .pointe .corps { flex: 1; min-width: 0; }
 .pointe .total { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pointe .ecart { font-weight: 700; }
-.plage { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.plage { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.suppr-plage { flex: none; min-width: 40px; min-height: 36px; border: 1px solid #c0392b; background: transparent; color: #c0392b; border-radius: 8px; font: inherit; font-size: 17px; font-weight: 700; }
+.suppr-plage:active { background: #c0392b; color: #fff; }
 .plage input[type='time'] { font: inherit; font-size: 16px; color: var(--encre); background: var(--fond2); border: 1px solid var(--ligne); border-radius: 8px; padding: 6px 4px; width: auto; min-width: 84px; flex: 1 1 0; max-width: 120px; }
 .plage input[type='time']::-webkit-calendar-picker-indicator { display: none; }
 .pause { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
