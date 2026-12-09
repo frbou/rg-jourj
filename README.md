@@ -6,6 +6,8 @@ App iPhone (web app hors connexion) compagnon de **RG**, l'application de régie
 - Main courante : messages horodatés par service et sévérité, saisis hors connexion.
 - Heures : pointage des heures réelles de l'équipe (arrivée, départ, pauses) comparées au prévu.
 - Contacts : présents, lieux, production, compagnies, urgences.
+- Photos jointes aux messages de la main courante.
+- Mes heures (pointées pour moi, tout employeur) et AEM à réclamer.
 - Dispos : mes occupations des 13 prochains mois et mon bilan d'intermittent ; poser une option pendant un appel (conflits signalés), renvoyée au Mac par Sync.
 
 **Aucune donnée dans ce dépôt.** Les journées arrivent du Mac par AirDrop (fichier préparé dans RG → Jour J → « Préparer l'iPhone », ou Bureau → « Mes dispos → iPhone ») et restent dans l'iPhone ; la main courante et les heures repartent vers le Mac par AirDrop (menu ⋯ → Sync).

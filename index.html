@@ -58,6 +58,10 @@
         <div id="services" class="services"></div>
         <div id="severites" class="severites"></div>
         <textarea id="texte" rows="2" placeholder="Message…" aria-label="Message"></textarea>
+        <div class="ligne-photo">
+          <label class="mini photo-btn">📷 Photo<input type="file" accept="image/*" id="photo" class="fichier" /></label>
+          <span id="photo-apercu" class="photo-apercu" hidden><img alt="Photo jointe" /><button type="button" class="suppr" id="photo-retirer" aria-label="Retirer la photo">✕</button></span>
+        </div>
         <button class="bouton principal" id="btn-ajouter" type="submit">Ajouter</button>
       </form>
       <div class="entete-liste">
@@ -80,6 +84,7 @@
 
     <!-- Dispos : mes occupations, intermittence, options posées au téléphone -->
     <section id="vue-dispos" class="vue" hidden>
+      <div id="dispos-vieux" class="carte journee-passee" hidden></div>
       <div id="dispo-inter" class="carte inter" hidden></div>
       <button type="button" class="bouton principal" id="btn-option">＋ Poser une option</button>
       <div class="carte calendrier">
@@ -96,6 +101,14 @@
       <div id="jour-detail" class="liste"></div>
       <div class="entete-liste"><h2>Options posées sur l'iPhone</h2><span id="options-etat" class="petit a-envoyer"></span></div>
       <div id="options" class="liste"></div>
+      <div class="entete-liste"><h2>Mes heures</h2><span id="mh-etat" class="petit a-envoyer"></span></div>
+      <div class="carte mes-heures">
+        <label class="champ">Pour<select id="mh-pour"></select></label>
+        <div id="mh-encours" class="petit"></div>
+        <button type="button" class="bouton principal" id="mh-pointer">▶ Arrivée</button>
+        <button type="button" class="bouton discret" id="mh-saisir">＋ Saisir des heures à la main</button>
+      </div>
+      <div id="mh-liste" class="liste"></div>
       <p class="petit" id="dispos-info"></p>
     </section>
 
@@ -138,21 +151,47 @@
   <!-- Poser une option -->
   <div id="feuille-option" class="voile" hidden>
     <form id="form-option" class="feuille formulaire">
-      <b class="titre-feuille">Poser une option</b>
+      <b class="titre-feuille" id="opt-titre">Poser une option</b>
+      <div id="opt-statut" class="severites statuts" hidden>
+        <button type="button" class="sev" data-statut="option" style="--c:#b7791f">Option</button>
+        <button type="button" class="sev" data-statut="confirmee" style="--c:#2e7d4f">Confirmée</button>
+        <button type="button" class="sev" data-statut="levee" style="--c:#7a8793">Levée</button>
+      </div>
       <div class="deux-champs">
         <label>Du<input type="date" id="opt-debut" required /></label>
         <label>Au<input type="date" id="opt-fin" /></label>
       </div>
       <div id="opt-conflits"></div>
-      <label>Employeur / organisme<input id="opt-organisme" autocomplete="organization" placeholder="Ex. Théâtre de la Croix-Rousse" /></label>
-      <label>Pour quoi<input id="opt-libelle" placeholder="Ex. Régie générale, festival d'été" /></label>
-      <div class="deux-champs">
+      <label class="opt-local">Employeur / organisme<input id="opt-organisme" autocomplete="organization" placeholder="Ex. Théâtre de la Croix-Rousse" /></label>
+      <label class="opt-local">Pour quoi<input id="opt-libelle" placeholder="Ex. Régie générale, festival d'été" /></label>
+      <div class="deux-champs opt-local">
         <label>Contact<input id="opt-contact" autocomplete="name" placeholder="Nom" /></label>
         <label>Téléphone<input id="opt-tel" type="tel" autocomplete="tel" /></label>
       </div>
-      <label>Notes<textarea id="opt-notes" rows="2" placeholder="Horaires, tarif, à rappeler…"></textarea></label>
+      <label class="opt-local">Notes<textarea id="opt-notes" rows="2" placeholder="Horaires, tarif, à rappeler…"></textarea></label>
       <button class="bouton principal" type="submit">Enregistrer l'option</button>
       <button class="bouton discret" type="button" id="btn-annuler-option">Annuler</button>
+    </form>
+  </div>
+
+  <!-- Mes heures : saisie / correction -->
+  <div id="feuille-heure" class="voile" hidden>
+    <form id="form-heure" class="feuille formulaire">
+      <b class="titre-feuille" id="fh-titre">Mes heures</b>
+      <label>Jour<input type="date" id="fh-jour" required /></label>
+      <label>Pour<select id="fh-pour"></select></label>
+      <label id="fh-autre-l" hidden>Employeur<input id="fh-autre" autocomplete="organization" /></label>
+      <div class="deux-champs">
+        <label>Arrivée<input type="time" id="fh-debut" required /></label>
+        <label>Départ<input type="time" id="fh-fin" /></label>
+      </div>
+      <div class="deux-champs">
+        <label>Pause (min)<input type="number" id="fh-pause" min="0" step="5" inputmode="numeric" /></label>
+        <label>Note<input id="fh-note" /></label>
+      </div>
+      <button class="bouton principal" type="submit">Enregistrer</button>
+      <button class="bouton" type="button" id="fh-supprimer" hidden>Supprimer</button>
+      <button class="bouton discret" type="button" id="fh-annuler">Annuler</button>
     </form>
   </div>
 

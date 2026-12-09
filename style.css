@@ -138,3 +138,23 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 .journee-passee { border-color: #d69e2e; background: #fdf3e1; color: #7a5413; }
 .journee-passee .petit { color: inherit; margin-top: 4px; }
 @media (prefers-color-scheme: dark) { .journee-passee { background: #3a2f1c; color: #f0c674; } }
+
+/* ---------- 1.3 : photo, options modifiables, mes heures, AEM ---------- */
+.ligne-photo { display: flex; align-items: center; gap: 10px; }
+.photo-btn { position: relative; overflow: hidden; }
+.photo-apercu { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.photo-apercu img, .msg-photo { max-height: 64px; max-width: 96px; border-radius: 8px; display: block; }
+.msg-photo { margin-top: 6px; max-height: 120px; max-width: 180px; }
+.statuts { grid-template-columns: repeat(3, 1fr); }
+.occ.levee { opacity: 0.5; }
+.occ.levee b { text-decoration: line-through; }
+.boutons-occ { display: flex; align-items: center; gap: 2px; }
+.boutons-occ a, .boutons-occ button { font-size: 20px; padding: 8px 6px; text-decoration: none; background: none; border: 0; color: var(--accent); }
+.champ { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--doux); font-weight: 600; }
+select { font: inherit; font-size: 16px; color: var(--encre); background: var(--fond2); border: 1px solid var(--ligne); border-radius: 10px; padding: 10px 12px; width: 100%; -webkit-appearance: none; }
+.formulaire input[type='time'], .formulaire input[type='number'] { min-width: 0; }
+.mes-heures #mh-encours:not(:empty) { margin: 8px 0 0; color: var(--ok); font-weight: 700; font-size: 15px; }
+.mh .h { min-width: 74px; }
+.aem { margin-top: 10px; border-top: 1px solid var(--ligne); padding-top: 8px; }
+.aem-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; padding: 4px 0; }
+.a-envoyer { color: var(--accent); }
