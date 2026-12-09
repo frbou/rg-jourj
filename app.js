@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync »). Aucune donnée ne quitte l'iPhone
 // autrement que par un fichier que vous partagez vous-même.
 'use strict'
-const VERSION_APP = '1.2.0'
+const VERSION_APP = '1.2.1'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -198,6 +198,9 @@ function afficherMaintenant() {
   if (!d) return
   const now = isoMaintenant()
   const estAujourdhui = now.slice(0, 10) === d.jour
+  const passee = d.jour < now.slice(0, 10)
+  $('#journee-passee').hidden = !passee
+  if (passee) $('#journee-passee-titre').textContent = `Journée passée : ${d.titreJour}`
   $('#horloge').textContent = now.slice(11, 16)
   const etatEvt = (x) => (!estAujourdhui ? '' : x.fin <= now ? 'passe' : x.debut <= now ? 'encours' : '')
   const encours = estAujourdhui ? d.deroule.filter((x) => etatEvt(x) === 'encours' && !x.repas) : []
@@ -629,10 +632,26 @@ function supprimerOption(o) {
   afficher()
 }
 
+// ---------- Fermer la journée chargée ----------
+function fermerJournee() {
+  if (!etat.donnees) return
+  const nonEnvoyes = etat.messages.filter((m) => m.origine === 'iphone' && !m.exporte).length
+  const avert = [nonEnvoyes ? `${nonEnvoyes} message(s)` : '', etat.pointageAEnvoyer ? 'des heures pointées' : ''].filter(Boolean).join(' et ')
+  if (avert && !confirm(`${avert} pas encore envoyé(s) au Mac seront perdus. Fermer quand même ? (Sinon : ⋯ → Sync d'abord.)`)) return
+  Object.assign(etat, { donnees: null, messages: [], plages: [], supprimees: [], pointageAEnvoyer: false, disposOuvert: true })
+  sauver()
+  fermerMenu()
+  vue = 'dispos'
+  afficher()
+  toast('Journée fermée')
+}
+document.querySelectorAll('[data-fermer-journee]').forEach((b) => b.addEventListener('click', fermerJournee))
+
 // ---------- Menu ----------
 const fermerMenu = () => ($('#menu').hidden = true)
 $('#btn-menu').addEventListener('click', () => {
   $('#btn-sync').disabled = !etat.donnees && !etat.options.length
+  $('#btn-fermer-journee-menu').hidden = !etat.donnees
   $('#menu').hidden = false
 })
 $('#btn-fermer-menu').addEventListener('click', fermerMenu)

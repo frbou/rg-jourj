@@ -62,8 +62,8 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 .message .txt { white-space: pre-wrap; margin-top: 3px; }
 .non-envoye { color: var(--accent); font-size: 11px; font-weight: 700; }
 .suppr { background: none; border: 0; color: var(--doux); font-size: 18px; padding: 0 2px; }
-.onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--carte); border-top: 1px solid var(--ligne); padding-bottom: var(--bas); }
-.onglets button { background: none; border: 0; color: var(--doux); font: inherit; font-size: 11px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: var(--carte); border-top: 1px solid var(--ligne); padding-bottom: var(--bas); }
+.onglets button { flex: 1 1 0; min-width: 0; background: none; border: 0; color: var(--doux); font: inherit; font-size: 11px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .onglets button span { font-size: 22px; line-height: 1.1; }
 .onglets button.actif { color: var(--accent); font-weight: 700; }
 .voile { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; }
@@ -135,3 +135,6 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 
 #vue-dispos { overflow-x: hidden; }
 .jour-cel { min-width: 0; }
+.journee-passee { border-color: #d69e2e; background: #fdf3e1; color: #7a5413; }
+.journee-passee .petit { color: inherit; margin-top: 4px; }
+@media (prefers-color-scheme: dark) { .journee-passee { background: #3a2f1c; color: #f0c674; } }

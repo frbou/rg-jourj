@@ -39,6 +39,12 @@
 
     <!-- Maintenant -->
     <section id="vue-maintenant" class="vue" hidden>
+      <div class="carte journee-passee" id="journee-passee" hidden>
+        <b id="journee-passee-titre"></b>
+        <div class="petit">L'app garde la dernière journée envoyée par le Mac. Pour aujourd'hui : dans RG, Jour J → choisir le jour → 📱 Préparer l'iPhone, puis chargez le fichier ici.</div>
+        <label class="bouton principal">Charger la journée d'aujourd'hui<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
+        <button type="button" class="bouton" data-fermer-journee>Fermer cette journée</button>
+      </div>
       <div class="horloge" id="horloge">--:--</div>
       <div class="carte" id="carte-encours"></div>
       <div class="carte prochain" id="carte-prochain"></div>
@@ -123,6 +129,7 @@
       <button id="btn-sync" class="bouton principal">⇅ Sync : envoyer au Mac</button>
       <p class="petit">Crée un fichier avec vos messages, vos heures pointées et vos options ; choisissez AirDrop vers le Mac, puis dans RG : Main courante, Pointage, Bureau → Prospection ou Intermittence → Importer depuis l'iPhone. Vous pouvez synchroniser plusieurs fois : pas de doublon.</p>
       <label class="bouton">Charger un fichier RG (journée ou dispos)<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
+      <button type="button" id="btn-fermer-journee-menu" class="bouton" data-fermer-journee>Fermer la journée chargée</button>
       <button id="btn-fermer-menu" class="bouton discret">Fermer</button>
       <p class="petit version" id="version"></p>
     </div>
