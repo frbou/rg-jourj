@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.4.2'
+const VERSION_APP = '1.4.3'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -269,6 +269,7 @@ async function appelRelais(params, corps) {
   }
   const d = await rep.json().catch(() => ({}))
   if (rep.status === 401) throw new Error('Clé refusée : réassociez l’iPhone depuis RG')
+  if (rep.status === 429) throw new Error('Serveur : trop d’essais refusés depuis ce réseau, réessayez dans 1 h')
   if (!rep.ok) throw new Error(d.erreur || `Erreur serveur ${rep.status}`)
   return d
 }
