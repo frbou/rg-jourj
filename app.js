@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.4.1'
+const VERSION_APP = '1.4.2'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -690,8 +690,11 @@ let jourChoisi = isoJour()
 
 function chargerDispos(d, auto = false) {
   // Ce qui est déjà passé au Mac et revenu dans le fichier n'est plus gardé ici
+  // Option déjà envoyée : retirée d'ici si le Mac l'affiche lui-même, la connaît (piste confirmée, sans suite…)
+  // ou l'a supprimée ; gardée tant que le Mac ne l'a pas encore importée
   const revenues = new Set((d.items || []).map((x) => x.oppId).filter(Boolean))
-  etat.options = etat.options.filter((o) => !(o.exporte && (revenues.has(o.id) || o.statut === 'levee' || o.origine === 'mac')))
+  const connues = new Set([...(d.pistes || []), ...(d.pistesSupprimees || [])])
+  etat.options = etat.options.filter((o) => !(o.exporte && (revenues.has(o.id) || connues.has(o.id) || o.statut === 'levee' || o.origine === 'mac')))
   const aemConnues = new Set((d.aem || []).map((a) => a.id))
   etat.aemRecues = etat.aemRecues.filter((a) => !a.exporte || aemConnues.has(a.id))
   const premiere = !etat.dispos
