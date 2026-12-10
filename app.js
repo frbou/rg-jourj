@@ -1,23 +1,28 @@
 // RG Jour J (iPhone) : la journée préparée dans RG sur le Mac, reçue par
 // AirDrop, consultable hors connexion ; main courante saisie sur place et
-// renvoyée au Mac par AirDrop (« Sync »). Aucune donnée ne quitte l'iPhone
-// autrement que par un fichier que vous partagez vous-même.
+// renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
+// en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.3.0'
+const VERSION_APP = '1.4.0'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
-let etat = { donnees: null, messages: [], service: 'Général', severite: 'info', plages: [], supprimees: [], pointageAEnvoyer: false, dispos: null, options: [], disposOuvert: false, mesHeures: [], aemRecues: [], mhPour: '' }
+let etat = { donnees: null, messages: [], service: 'Général', severite: 'info', plages: [], supprimees: [], pointageAEnvoyer: false, dispos: null, options: [], disposOuvert: false, mesHeures: [], aemRecues: [], mhPour: '', relais: null, revs: {}, relaisEtat: null }
 try {
   const s = JSON.parse(localStorage.getItem(CLE) || 'null')
   if (s) etat = { ...etat, ...s }
 } catch (e) {}
-const sauver = () => {
+const sauverSansEnvoi = () => {
   try {
     localStorage.setItem(CLE, JSON.stringify(etat))
   } catch (e) {
     toast("Impossible d'enregistrer sur l'iPhone (mémoire pleine ?)")
   }
+}
+// Chaque saisie est envoyée au Mac quelques secondes après (si la synchro en ligne est active)
+const sauver = () => {
+  sauverSansEnvoi()
+  if (!tourEnCours) planifierEnvoi()
 }
 
 const $ = (s) => document.querySelector(s)
@@ -105,12 +110,21 @@ async function charger(fichier) {
   } catch (e) {
     return toast("Ce fichier n'est pas lisible.")
   }
+  associer(d.relais)
   if (d.format === 'rg-dispos') return chargerDispos(d)
   if (d.format !== 'rg-jourj') return toast("Ce fichier ne vient pas de RG (Jour J → Préparer l'iPhone, ou Bureau → Mes dispos → iPhone).")
+  appliquerJournee(d)
+}
+// auto = reçue en ligne : pas de question ; renvoie false si elle ne peut pas encore remplacer la journée en cours
+function appliquerJournee(d, auto = false) {
   const memeProjet = etat.donnees && etat.donnees.projet.id === d.projet.id
   const nonEnvoyes = etat.messages.filter((m) => m.origine === 'iphone' && !m.exporte)
   const pointageNonEnvoye = etat.pointageAEnvoyer && !memeProjet
-  if (!memeProjet && (nonEnvoyes.length || pointageNonEnvoye) && !confirm(`Des ${nonEnvoyes.length ? 'messages' : ''}${nonEnvoyes.length && pointageNonEnvoye ? ' et des ' : ''}${pointageNonEnvoye ? 'heures pointées' : ''} de « ${etat.donnees.projet.nom} » n'ont pas été envoyés au Mac. Les remplacer quand même ?`)) return
+  if (!memeProjet && (nonEnvoyes.length || pointageNonEnvoye)) {
+    if (auto) return false
+    if (!confirm(`Des ${nonEnvoyes.length ? 'messages' : ''}${nonEnvoyes.length && pointageNonEnvoye ? ' et des ' : ''}${pointageNonEnvoye ? 'heures pointées' : ''} de « ${etat.donnees.projet.nom} » n'ont pas été envoyés au Mac. Les remplacer quand même ?`)) return false
+  }
+  const nouvelle = !etat.donnees || !memeProjet || etat.donnees.jour !== d.jour
   // Messages : ceux du Mac + ceux saisis ici (même projet), sans doublon
   const parId = new Map()
   for (const m of d.messages || []) parId.set(m.id, { ...m, origine: 'mac' })
@@ -126,8 +140,16 @@ async function charger(fichier) {
   if (!d.services.some((s) => s.nom === etat.service)) etat.service = d.services[0]?.nom || 'Général'
   sauver()
   nettoyerPhotos()
-  fermerMenu()
-  toast(`Journée chargée : ${d.projet.nom}`)
+  if (!auto) fermerMenu()
+  if (!auto || nouvelle) toast(`${auto ? 'Reçue du Mac' : 'Journée chargée'} : ${d.projet.nom} · ${d.titreJour}`)
+  if (auto && !nouvelle) return rafraichir()
+  if (auto) vue = 'maintenant'
+  afficher()
+}
+// Mise à jour discrète de l'écran (données reçues en ligne), sans changer d'onglet
+function rafraichir() {
+  if (!$('#feuille-option').hidden || !$('#feuille-heure').hidden) return
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return afficherDispos()
   afficher()
 }
 document.querySelectorAll('[data-charger]').forEach((i) =>
@@ -139,21 +161,21 @@ document.querySelectorAll('[data-charger]').forEach((i) =>
 )
 
 // ---------- Sync : fichier de la main courante à renvoyer au Mac ----------
-async function synchroniser() {
+// Ce qu'il y a à envoyer au Mac ; enLigne : seulement le neuf (les messages déjà envoyés sont déjà dans RG)
+async function preparerRetour(enLigne = false) {
   const d = etat.donnees
-  const miens = d ? etat.messages.filter((m) => m.origine === 'iphone') : []
+  const miens = d ? etat.messages.filter((m) => m.origine === 'iphone' && (!enLigne || !m.exporte)) : []
   const completes = d ? etat.plages.filter((x) => x.fin) : []
   const enCours = d ? etat.plages.length - completes.length : 0
   const pointage = !!d && etat.pointageAEnvoyer
   const options = etat.options.filter((o) => !o.exporte)
   const heuresMoi = etat.mesHeures.filter((x) => x.fin && !x.exporte)
   const aem = etat.aemRecues.filter((a) => !a.exporte)
-  if (!miens.length && !pointage && !options.length && !heuresMoi.length && !aem.length) return toast("Rien à envoyer : aucun message, pointage, option ni heure saisi sur l'iPhone.")
+  if (!miens.length && !pointage && !options.length && !heuresMoi.length && !aem.length) return null
   // Photos : seulement celles pas encore envoyées
   const photos = {}
   for (const m of miens) if (m.photo && !m.photoEnvoyee) photos[m.id] = cachePhotos.get(m.id) || (await lirePhoto(m.id))
-  if (enCours && !confirm(`${enCours} pointage(s) sans heure de départ ne seront pas envoyés. Continuer ?`)) return
-  const contenu = JSON.stringify({
+  const contenu = {
     format: 'rg-jourj-retour',
     version: 1,
     projet: d ? d.projet : null,
@@ -164,10 +186,37 @@ async function synchroniser() {
     options: options.map(({ id, dateId, origine, statut, maj, debut, fin, organisme, contact, tel, libelle, notes, cree }) => ({ id, dateId, origine, statut, maj, debut, fin, organisme, contact, tel, libelle, notes, cree })),
     mesHeures: heuresMoi.map(({ id, jour, debut, fin, pauseMin, employeur, projetId, note }) => ({ id, jour, debut, fin, pauseMin, employeur, projetId, note })),
     aemRecues: aem.map((a) => a.id),
-  }, null, 1)
-  const propre = (d ? d.projet.nom : 'Dispos').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w() -]+/g, '-').replace(/-+/g, '-').trim()
+  }
+  const nbHeures = pointage ? completes.length : 0
+  const resume = [miens.length ? `${miens.length} message(s)` : '', Object.keys(photos).length ? `${Object.keys(photos).length} photo(s)` : '', nbHeures ? `${nbHeures} plage(s) d'heures` : '', options.length ? `${options.length} option(s)` : '', heuresMoi.length ? `${heuresMoi.length} jour(s) de mes heures` : '', aem.length ? `${aem.length} AEM reçue(s)` : ''].filter(Boolean).join(', ')
+  const marquer = () => {
+    for (const m of miens) m.exporte = true
+    for (const o of options) o.exporte = true
+    for (const x of heuresMoi) x.exporte = true
+    for (const a of aem) a.exporte = true
+    for (const m of miens) if (photos[m.id]) m.photoEnvoyee = true
+    if (pointage && !enCours) etat.pointageAEnvoyer = false
+  }
+  return { contenu, marquer, resume, enCours, options }
+}
+function apresEnvoi() {
+  sauver()
+  if (etat.donnees) {
+    afficherMessages()
+    afficherHeures()
+  }
+  afficherDispos()
+}
+
+// Envoi par AirDrop (fichier)
+async function synchroniser() {
+  const r = await preparerRetour()
+  if (!r) return toast("Rien à envoyer : aucun message, pointage, option ni heure saisi sur l'iPhone.")
+  if (r.enCours && !confirm(`${r.enCours} pointage(s) sans heure de départ ne seront pas envoyés. Continuer ?`)) return
+  const d = etat.donnees
+  const propre = (d ? d.projet.nom : 'Dispos').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w() -]+/g, '-').replace(/-+/g, '-').trim()
   const nom = `RG iPhone - ${propre} - ${isoMaintenant().replace('T', ' ').replace(':', 'h')}.json`
-  const fichier = new File([contenu], nom, { type: 'application/json' })
+  const fichier = new File([JSON.stringify(r.contenu, null, 1)], nom, { type: 'application/json' })
   try {
     if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
       await navigator.share({ files: [fichier], title: 'RG Jour J' })
@@ -181,21 +230,114 @@ async function synchroniser() {
     if (e && e.name === 'AbortError') return // partage annulé
     return toast("Partage impossible : " + (e.message || e))
   }
-  const nbHeures = pointage ? completes.length : 0
-  for (const m of miens) m.exporte = true
-  for (const o of options) o.exporte = true
-  for (const x of heuresMoi) x.exporte = true
-  for (const a of aem) a.exporte = true
-  for (const m of miens) if (photos[m.id]) m.photoEnvoyee = true
-  if (pointage && !enCours) etat.pointageAEnvoyer = false
-  sauver()
-  if (d) {
-    afficherMessages()
-    afficherHeures()
+  r.marquer()
+  apresEnvoi()
+  toast(`Envoyé : ${r.resume}. Sur le Mac : Importer depuis l'iPhone (${r.options.length && !d ? 'Bureau → Prospection' : 'Main courante, Pointage ou Bureau'}).`)
+}
+
+// ---------- Synchronisation en ligne (boîte d'échange chiffrée, voir RG → Paramètres) ----------
+const texteUtf8 = new TextEncoder()
+const enBase64 = (u8) => {
+  let s = ''
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+const deBase64 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0))
+const enHex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('')
+const sha256 = (t) => crypto.subtle.digest('SHA-256', texteUtf8.encode(t))
+const cleDe = async (secret) => crypto.subtle.importKey('raw', await sha256('rg-enc:' + secret), 'AES-GCM', false, ['encrypt', 'decrypt'])
+async function chiffrer(secret, objet) {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cleDe(secret), texteUtf8.encode(JSON.stringify(objet))))
+  const tout = new Uint8Array(12 + ct.length)
+  tout.set(iv)
+  tout.set(ct, 12)
+  return 'rg1:' + enBase64(tout)
+}
+async function dechiffrer(secret, contenu) {
+  const tout = deBase64(String(contenu).slice(4))
+  const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, await cleDe(secret), tout.subarray(12))
+  return JSON.parse(new TextDecoder().decode(clair))
+}
+async function appelRelais(params, corps) {
+  const r = etat.relais
+  let rep
+  try {
+    rep = await fetch(r.url.replace(/\/+$/, '') + '/index.php?' + new URLSearchParams(params), { method: corps === undefined ? 'GET' : 'POST', headers: { 'X-RG-Jeton': enHex(await sha256('rg-auth:' + r.secret)) }, body: corps, cache: 'no-store' })
+  } catch (e) {
+    throw new Error('Pas de connexion au serveur')
   }
-  afficherDispos()
-  const l = [miens.length ? `${miens.length} message(s)` : '', Object.keys(photos).length ? `${Object.keys(photos).length} photo(s)` : '', nbHeures ? `${nbHeures} plage(s) d'heures` : '', options.length ? `${options.length} option(s)` : '', heuresMoi.length ? `${heuresMoi.length} jour(s) de mes heures` : '', aem.length ? `${aem.length} AEM reçue(s)` : ''].filter(Boolean)
-  toast(`Envoyé : ${l.join(', ')}. Sur le Mac : Importer depuis l'iPhone (${options.length && !d ? 'Bureau → Prospection' : 'Main courante, Pointage ou Bureau'}).`)
+  const d = await rep.json().catch(() => ({}))
+  if (rep.status === 401) throw new Error('Clé refusée : réassociez l’iPhone depuis RG')
+  if (!rep.ok) throw new Error(d.erreur || `Erreur serveur ${rep.status}`)
+  return d
+}
+function associer(r) {
+  if (!r || !r.url || !r.secret) return
+  if (etat.relais && etat.relais.url === r.url && etat.relais.secret === r.secret) return
+  etat.relais = { url: r.url, secret: r.secret }
+  etat.revs = {}
+  etat.relaisEtat = { derniere: '', erreur: '' }
+  sauver()
+  toast('Synchronisation en ligne activée avec RG')
+  setTimeout(() => tourEnLigne(), 500)
+}
+let tourEnCours = false
+let dernierEnvoi = ''
+async function tourEnLigne(manuel = false) {
+  if (!etat.relais || tourEnCours || !navigator.onLine) {
+    if (manuel && !navigator.onLine) toast('Pas de réseau : envoi au retour de la connexion')
+    return majPastille()
+  }
+  tourEnCours = true
+  majPastille()
+  let recu = false
+  try {
+    const { fichiers = {} } = await appelRelais({})
+    for (const nom of ['dispos', 'jourj']) {
+      if (!fichiers[nom] || fichiers[nom] === etat.revs[nom]) continue
+      const lu = await appelRelais({ f: nom })
+      const d = await dechiffrer(etat.relais.secret, lu.data)
+      const ok = nom === 'dispos' ? chargerDispos(d, true) : appliquerJournee(d, true)
+      if (ok !== false) {
+        etat.revs[nom] = lu.rev
+        recu = true
+      }
+    }
+    const r = await preparerRetour(true)
+    if (r) {
+      const empreinte = JSON.stringify({ ...r.contenu, exporteLe: '' })
+      if (empreinte !== dernierEnvoi || manuel) {
+        await appelRelais({ f: 'retour-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, await chiffrer(etat.relais.secret, r.contenu))
+        dernierEnvoi = empreinte
+        r.marquer()
+        apresEnvoi()
+        if (manuel) toast(`Envoyé au Mac : ${r.resume}`)
+      }
+    } else if (manuel && !recu) toast('À jour : rien de nouveau')
+    etat.relaisEtat = { derniere: new Date().toISOString(), erreur: '' }
+  } catch (e) {
+    etat.relaisEtat = { ...(etat.relaisEtat || {}), erreur: e.message || String(e) }
+    if (manuel) toast(etat.relaisEtat.erreur)
+  } finally {
+    tourEnCours = false
+    sauverSansEnvoi()
+    majPastille()
+  }
+}
+function majPastille() {
+  const p = $('#pastille-relais')
+  if (!etat.relais) return (p.hidden = true)
+  p.hidden = false
+  const e = etat.relaisEtat || {}
+  p.className = 'pastille-relais ' + (tourEnCours ? 'encours' : e.erreur || !navigator.onLine ? 'erreur' : e.derniere ? 'ok' : '')
+  p.title = e.erreur || (e.derniere ? 'Synchronisé à ' + new Date(e.derniere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'En ligne')
+}
+let minuterieEnvoi = null
+function planifierEnvoi() {
+  if (!etat.relais) return
+  clearTimeout(minuterieEnvoi)
+  minuterieEnvoi = setTimeout(() => tourEnLigne(), 1500)
 }
 
 // ---------- Affichage ----------
@@ -544,15 +686,20 @@ const STATUTS = { option: 'Option', confirmee: 'Confirmée', levee: 'Levée' }
 let moisAffiche = isoJour().slice(0, 7)
 let jourChoisi = isoJour()
 
-function chargerDispos(d) {
+function chargerDispos(d, auto = false) {
   // Ce qui est déjà passé au Mac et revenu dans le fichier n'est plus gardé ici
   const revenues = new Set((d.items || []).map((x) => x.oppId).filter(Boolean))
   etat.options = etat.options.filter((o) => !(o.exporte && (revenues.has(o.id) || o.statut === 'levee' || o.origine === 'mac')))
   const aemConnues = new Set((d.aem || []).map((a) => a.id))
   etat.aemRecues = etat.aemRecues.filter((a) => !a.exporte || aemConnues.has(a.id))
+  const premiere = !etat.dispos
   etat.dispos = d
   etat.disposOuvert = true
   sauver()
+  if (auto) {
+    if (premiere) toast('Dispos reçues du Mac')
+    return rafraichir()
+  }
   fermerMenu()
   vue = 'dispos'
   toast(`Dispos chargées : ${d.items.length} occupation(s) sur 13 mois`)
@@ -943,7 +1090,15 @@ document.querySelectorAll('[data-fermer-journee]').forEach((b) => b.addEventList
 // ---------- Menu ----------
 const fermerMenu = () => ($('#menu').hidden = true)
 $('#btn-menu').addEventListener('click', () => {
-  $('#btn-sync').disabled = !etat.donnees && !etat.options.some((o) => !o.exporte) && !etat.mesHeures.some((x) => x.fin && !x.exporte) && !etat.aemRecues.some((a) => !a.exporte)
+  const enLigne = !!etat.relais
+  $('#btn-sync').textContent = enLigne ? '⇅ Synchroniser maintenant' : '⇅ Sync : envoyer au Mac'
+  $('#btn-sync').disabled = !enLigne && !etat.donnees && !etat.options.some((o) => !o.exporte) && !etat.mesHeures.some((x) => x.fin && !x.exporte) && !etat.aemRecues.some((a) => !a.exporte)
+  $('#bloc-en-ligne').hidden = !enLigne
+  $('#texte-sync').hidden = enLigne
+  if (enLigne) {
+    const e = etat.relaisEtat || {}
+    $('#etat-en-ligne').textContent = `En ligne avec RG (${etat.relais.url.replace(/^https?:\/\//, '')}) : ${e.erreur ? '⚠ ' + e.erreur : e.derniere ? 'synchronisé à ' + new Date(e.derniere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'en attente'}. Vos saisies partent toutes seules ; RG les reçoit s'il est ouvert.`
+  }
   $('#btn-fermer-journee-menu').hidden = !etat.donnees
   $('#menu').hidden = false
 })
@@ -951,7 +1106,19 @@ $('#btn-fermer-menu').addEventListener('click', fermerMenu)
 $('#menu').addEventListener('click', (ev) => ev.target.id === 'menu' && fermerMenu())
 $('#btn-sync').addEventListener('click', () => {
   fermerMenu()
+  if (etat.relais) tourEnLigne(true)
+  else synchroniser()
+})
+$('#btn-airdrop').addEventListener('click', () => {
+  fermerMenu()
   synchroniser()
+})
+$('#btn-desactiver-relais').addEventListener('click', () => {
+  if (!confirm('Désactiver la synchronisation en ligne sur cet iPhone ? (Pour la réactiver : renvoyez une journée ou vos dispos depuis RG.)')) return
+  etat.relais = null
+  sauverSansEnvoi()
+  fermerMenu()
+  majPastille()
 })
 
 // ---------- Horloge et hors connexion ----------
@@ -961,5 +1128,19 @@ setInterval(() => {
   afficherMaintenant()
   if (vue === 'contacts') afficherContacts()
 }, 15000)
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && etat.donnees && afficherMaintenant())
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return
+  if (etat.donnees) afficherMaintenant()
+  tourEnLigne()
+})
+// Lien d'association copié depuis RG : …/#relais=<adresse>&cle=<clé> (le # n'est jamais envoyé au serveur)
+if (location.hash.includes('relais=')) {
+  const p = new URLSearchParams(location.hash.slice(1))
+  history.replaceState(null, '', location.pathname)
+  associer({ url: p.get('relais'), secret: p.get('cle') })
+}
+setInterval(() => document.visibilityState === 'visible' && tourEnLigne(), 15000)
+window.addEventListener('online', () => tourEnLigne())
+majPastille()
+tourEnLigne()
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})

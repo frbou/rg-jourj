@@ -158,3 +158,10 @@ select { font: inherit; font-size: 16px; color: var(--encre); background: var(--
 .aem { margin-top: 10px; border-top: 1px solid var(--ligne); padding-top: 8px; }
 .aem-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; padding: 4px 0; }
 .a-envoyer { color: var(--accent); }
+
+/* ---------- Synchro en ligne ---------- */
+.pastille-relais { width: 10px; height: 10px; border-radius: 50%; background: #8a8f98; flex: none; }
+.pastille-relais.ok { background: #34c759; }
+.pastille-relais.erreur { background: #ff9f0a; }
+.pastille-relais.encours { background: #0a84ff; animation: clignote 1s infinite alternate; }
+@keyframes clignote { from { opacity: 1; } to { opacity: 0.3; } }

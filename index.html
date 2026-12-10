@@ -21,6 +21,7 @@
       <div id="projet-nom" class="projet">RG Jour J</div>
       <div id="jour-nom" class="jour">Aucune journée chargée</div>
     </div>
+    <span id="pastille-relais" class="pastille-relais" hidden></span>
     <button id="btn-menu" class="icone" aria-label="Menu">⋯</button>
   </header>
 
@@ -140,7 +141,12 @@
   <div id="menu" class="voile" hidden>
     <div class="feuille">
       <button id="btn-sync" class="bouton principal">⇅ Sync : envoyer au Mac</button>
-      <p class="petit">Crée un fichier avec vos messages, vos heures pointées et vos options ; choisissez AirDrop vers le Mac, puis dans RG : Main courante, Pointage, Bureau → Prospection ou Intermittence → Importer depuis l'iPhone. Vous pouvez synchroniser plusieurs fois : pas de doublon.</p>
+      <div id="bloc-en-ligne" hidden>
+        <p class="petit" id="etat-en-ligne"></p>
+        <button type="button" id="btn-airdrop" class="bouton">Envoyer aussi par AirDrop</button>
+        <button type="button" id="btn-desactiver-relais" class="bouton discret">Désactiver la synchro en ligne</button>
+      </div>
+      <p class="petit" id="texte-sync">Crée un fichier avec vos messages, vos heures pointées et vos options ; choisissez AirDrop vers le Mac, puis dans RG : Main courante, Pointage, Bureau → Prospection ou Intermittence → Importer depuis l'iPhone. Vous pouvez synchroniser plusieurs fois : pas de doublon.</p>
       <label class="bouton">Charger un fichier RG (journée ou dispos)<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
       <button type="button" id="btn-fermer-journee-menu" class="bouton" data-fermer-journee>Fermer la journée chargée</button>
       <button id="btn-fermer-menu" class="bouton discret">Fermer</button>

@@ -1,5 +1,5 @@
 // Cache hors connexion de l'app (les données restent dans l'iPhone, jamais ici).
-const CACHE = 'rg-jourj-1.3.0'
+const CACHE = 'rg-jourj-1.4.0'
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png']
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()))
@@ -9,7 +9,8 @@ self.addEventListener('activate', (e) => {
 })
 // Réseau d'abord (mises à jour), cache si pas de connexion
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return
+  // Seulement les fichiers de l'app : la synchro en ligne (autre serveur) passe sans cache
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
   const url = new URL(e.request.url)
   // Fichiers de l'app : on contourne le cache HTTP de Safari (10 min sur GitHub Pages) pour avoir la dernière version
   const reseau = url.origin === location.origin ? fetch(url.href.split('#')[0], { cache: 'no-cache' }) : fetch(e.request)
