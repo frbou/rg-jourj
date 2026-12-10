@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.4.0'
+const VERSION_APP = '1.4.1'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -294,6 +294,8 @@ async function tourEnLigne(manuel = false) {
   let recu = false
   try {
     const { fichiers = {} } = await appelRelais({})
+    // Signale au Mac que cet iPhone est associé (RG cesse alors d'ouvrir AirDrop à chaque envoi)
+    if (!fichiers.iphone) await appelRelais({ f: 'iphone' }, await chiffrer(etat.relais.secret, { associe: new Date().toISOString(), version: VERSION_APP }))
     for (const nom of ['dispos', 'jourj']) {
       if (!fichiers[nom] || fichiers[nom] === etat.revs[nom]) continue
       const lu = await appelRelais({ f: nom })
