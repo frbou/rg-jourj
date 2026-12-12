@@ -26,13 +26,41 @@
   </header>
 
   <main>
+    <!-- Installation sur l'écran d'accueil (page ouverte dans le navigateur) -->
+    <div class="carte installer" id="installer" hidden>
+      <b>Installer l'app sur ce téléphone</b>
+      <div id="installer-android" hidden>
+        <button type="button" class="bouton principal" id="btn-installer">Installer RGtool Jour J</button>
+        <p class="petit" id="installer-android-menu">Dans Chrome : menu <b>⋮</b> → <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>). Firefox, Samsung Internet : même entrée dans le menu.</p>
+      </div>
+      <ol id="installer-ios" class="etapes-install" hidden>
+        <li>Touchez <b>Partager</b> <span class="symbole">⬆︎</span> (en bas de Safari ; sinon <b>⋯</b> à côté de l'adresse, puis Partager).</li>
+        <li>Faites défiler et touchez <b>Sur l'écran d'accueil</b>, laissez « Ouvrir comme app web » activé.</li>
+        <li>Touchez <b>Ajouter</b>, puis ouvrez l'app depuis son icône.</li>
+      </ol>
+      <p class="petit" id="installer-autre" hidden>Ouvrez cette page sur votre téléphone (iPhone : Safari ; Android : Chrome) pour l'installer sur l'écran d'accueil.</p>
+      <p class="petit" id="installer-liaison" hidden>✓ Relié à RG : l'app installée le sera aussi. <button type="button" class="lien-bouton" id="btn-copier-liaison">Copier la liaison</button> au cas où elle vous demanderait le lien.</p>
+      <button type="button" class="bouton discret" id="btn-installer-plus-tard">Plus tard</button>
+    </div>
+    <!-- App installée mais pas encore reliée à RG (iPhone : mémoire séparée de Safari) -->
+    <div class="carte relier" id="relier" hidden>
+      <b>Relier l'app à RG</b>
+      <p class="petit">Dans RG sur l'ordinateur : Paramètres → Synchronisation en ligne → <b>QR code</b> (à scanner avec l'appareil photo) ou <b>copier le lien d'association</b>. Si vous avez copié le lien, collez-le ici :</p>
+      <div class="ligne-relier">
+        <input id="lien-liaison" type="url" placeholder="https://frbou.github.io/rg-jourj/#relais=…" aria-label="Lien d'association" />
+        <button type="button" class="mini principal" id="btn-relier">Relier</button>
+      </div>
+      <button type="button" class="bouton" id="btn-coller-liaison">Coller depuis le presse-papiers</button>
+      <button type="button" class="bouton discret" id="btn-relier-plus-tard">Plus tard (sans synchronisation en ligne)</button>
+    </div>
+
     <!-- Accueil : aucune journée -->
     <section id="vue-vide" class="vue">
       <div class="carte accueil">
         <img class="logo" src="icon-180.png" alt="" />
         <h1>RGtool Jour J</h1>
-        <p>Sur le Mac, dans RG : page <b>Jour J</b> → <b>Préparer l'iPhone</b> (la journée d'un projet), ou Bureau → Intermittence → <b>Mes dispos → iPhone</b>, puis envoyez le fichier par AirDrop.</p>
-        <p>Ici : <b>Charger un fichier RG</b> et choisissez-le (app Fichiers, dossier Téléchargements).</p>
+        <p>Le plus simple : synchronisation en ligne. Dans RG sur l'ordinateur (Mac, Windows ou Linux) : Paramètres → Synchronisation en ligne → <b>QR code</b>, à scanner avec l'appareil photo du téléphone. La journée et vos dispos arrivent ensuite toutes seules.</p>
+        <p>Sans synchronisation : dans RG, Jour J → <b>Préparer le téléphone</b> ou Bureau → Intermittence → <b>Mes dispos</b>, envoyez le fichier (AirDrop, e-mail, messagerie…), puis ici <b>Charger un fichier RG</b>.</p>
         <label class="bouton principal">Charger un fichier RG<input type="file" accept=".json,application/json" class="fichier" data-charger /></label>
         <button type="button" class="bouton" id="btn-ouvrir-dispos">📅 Mes dispos et options</button>
       </div>

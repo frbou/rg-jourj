@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.5.0'
+const VERSION_APP = '1.6.0'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -1139,12 +1139,115 @@ document.addEventListener('visibilitychange', () => {
   if (etat.donnees) afficherMaintenant()
   tourEnLigne()
 })
-// Lien d'association copié depuis RG : …/#relais=<adresse>&cle=<clé> (le # n'est jamais envoyé au serveur)
-if (location.hash.includes('relais=')) {
-  const p = new URLSearchParams(location.hash.slice(1))
-  history.replaceState(null, '', location.pathname)
-  associer({ url: p.get('relais'), secret: p.get('cle') })
+// ---------- Installation sur l'écran d'accueil et liaison avec RG ----------
+const estIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const estAndroid = /Android/i.test(navigator.userAgent)
+const installee = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+const masque = (k) => {
+  try {
+    return localStorage.getItem(k) === '1'
+  } catch (e) {
+    return false
+  }
 }
+const masquer = (k) => {
+  try {
+    localStorage.setItem(k, '1')
+  } catch (e) {
+    // mémoire indisponible : la carte reviendra au prochain lancement
+  }
+}
+let invitationInstall = null // Android (Chrome, Edge, Samsung Internet) : installation en un geste
+const lienLiaison = () =>
+  etat.relais ? new URL(`./#relais=${encodeURIComponent(etat.relais.url)}&cle=${encodeURIComponent(etat.relais.secret)}`, location.href).href : ''
+// iPhone : l'app ajoutée à l'écran d'accueil a sa propre mémoire, séparée de Safari.
+// Pour qu'elle soit reliée à RG dès son ouverture, la page garde le lien de liaison
+// dans son adresse (le # n'est jamais envoyé au serveur) et le manifeste démarre dessus.
+function garderLiaisonPourIOS() {
+  if (!estIOS || installee() || !etat.relais) return
+  const lien = lienLiaison()
+  if (location.href !== lien) history.replaceState(null, '', lien)
+  const base = new URL('./', location.href).href
+  const m = {
+    name: 'RGtool Jour J', short_name: 'Jour J', lang: 'fr', start_url: lien, scope: base, display: 'standalone',
+    background_color: '#1b1d21', theme_color: '#1b1d21',
+    icons: [{ src: base + 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png' }],
+  }
+  document.querySelector('link[rel="manifest"]').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m))
+}
+function majInstallation() {
+  const voir = !installee() && !masque('rg-jourj-installer-masque')
+  $('#installer').hidden = !voir
+  if (voir) {
+    $('#installer-ios').hidden = !estIOS
+    $('#installer-android').hidden = !estAndroid
+    $('#btn-installer').hidden = !invitationInstall
+    $('#installer-autre').hidden = estIOS || estAndroid
+    $('#installer-liaison').hidden = !(estIOS && etat.relais)
+  }
+  $('#relier').hidden = !(installee() && !etat.relais && !masque('rg-jourj-relier-masque'))
+  garderLiaisonPourIOS()
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  invitationInstall = e
+  majInstallation()
+})
+window.addEventListener('appinstalled', () => {
+  invitationInstall = null
+  masquer('rg-jourj-installer-masque')
+  majInstallation()
+})
+$('#btn-installer').addEventListener('click', async () => {
+  if (!invitationInstall) return
+  invitationInstall.prompt()
+  await invitationInstall.userChoice.catch(() => null)
+  invitationInstall = null
+  majInstallation()
+})
+$('#btn-installer-plus-tard').addEventListener('click', () => {
+  masquer('rg-jourj-installer-masque')
+  majInstallation()
+})
+$('#btn-copier-liaison').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(lienLiaison())
+    toast('Liaison copiée : collez-la dans l’app installée si elle la demande')
+  } catch (e) {
+    toast('Copie impossible')
+  }
+})
+// Lien d'association : …/#relais=<adresse>&cle=<clé>, collé ou ouvert (QR code de RG)
+function relierDepuis(texte, silencieux = false) {
+  const t = String(texte || '')
+  const i = t.indexOf('#')
+  const p = new URLSearchParams(i >= 0 ? t.slice(i + 1) : '')
+  if (!p.get('relais') || !p.get('cle')) {
+    if (!silencieux) toast('Lien d’association non reconnu : copiez-le de nouveau dans RG')
+    return
+  }
+  associer({ url: p.get('relais'), secret: p.get('cle') })
+  majInstallation()
+}
+$('#btn-relier').addEventListener('click', () => relierDepuis($('#lien-liaison').value))
+$('#btn-coller-liaison').addEventListener('click', async () => {
+  try {
+    relierDepuis(await navigator.clipboard.readText())
+  } catch (e) {
+    toast('Collage impossible : collez le lien dans le champ')
+  }
+})
+$('#btn-relier-plus-tard').addEventListener('click', () => {
+  masquer('rg-jourj-relier-masque')
+  majInstallation()
+})
+if (location.hash.includes('relais=')) {
+  const lien = location.href
+  // Sur iPhone dans Safari, l'adresse garde la liaison pour l'app installée ; ailleurs, on l'efface
+  if (!(estIOS && !installee())) history.replaceState(null, '', location.pathname)
+  relierDepuis(lien, true)
+}
+majInstallation()
 setInterval(() => document.visibilityState === 'visible' && tourEnLigne(), 15000)
 window.addEventListener('online', () => tourEnLigne())
 majPastille()
