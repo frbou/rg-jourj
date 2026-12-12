@@ -9,7 +9,27 @@
 <meta name="apple-mobile-web-app-title" content="Jour J" />
 <meta name="theme-color" content="#1b1d21" />
 <title>RGtool Jour J</title>
-<link rel="manifest" href="manifest.webmanifest" />
+<script>
+// Sur iPhone, dans Safari, une fois l'app reliée à RG : pas de manifeste. iOS reprend alors
+// l'adresse complète de la page (avec le lien de liaison après le #) pour l'icône de l'écran
+// d'accueil ; l'app installée, qui n'a pas la mémoire de Safari, se relie ainsi toute seule.
+// Ailleurs (Android, app déjà installée), le manifeste sert à l'installation.
+(function () {
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  var app = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+  var relie = location.hash.indexOf('relais=') >= 0
+  try {
+    relie = relie || !!(JSON.parse(localStorage.getItem('rg-jourj') || '{}') || {}).relais
+  } catch (e) {
+    // mémoire illisible : on garde le manifeste
+  }
+  if (ios && !app && relie) return
+  var l = document.createElement('link')
+  l.rel = 'manifest'
+  l.href = 'manifest.webmanifest'
+  document.head.appendChild(l)
+})()
+</script>
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="icon" href="icon-180.png" />
 <link rel="stylesheet" href="style.css" />

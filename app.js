@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.6.0'
+const VERSION_APP = '1.6.1'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -1161,19 +1161,14 @@ let invitationInstall = null // Android (Chrome, Edge, Samsung Internet) : insta
 const lienLiaison = () =>
   etat.relais ? new URL(`./#relais=${encodeURIComponent(etat.relais.url)}&cle=${encodeURIComponent(etat.relais.secret)}`, location.href).href : ''
 // iPhone : l'app ajoutée à l'écran d'accueil a sa propre mémoire, séparée de Safari.
-// Pour qu'elle soit reliée à RG dès son ouverture, la page garde le lien de liaison
-// dans son adresse (le # n'est jamais envoyé au serveur) et le manifeste démarre dessus.
+// Pour qu'elle soit reliée à RG dès son ouverture, la page garde le lien de liaison dans
+// son adresse (le # n'est jamais envoyé au serveur) et n'a pas de manifeste (voir index.html) :
+// iOS crée alors l'icône sur l'adresse complète au lieu du start_url du manifeste.
 function garderLiaisonPourIOS() {
   if (!estIOS || installee() || !etat.relais) return
   const lien = lienLiaison()
   if (location.href !== lien) history.replaceState(null, '', lien)
-  const base = new URL('./', location.href).href
-  const m = {
-    name: 'RGtool Jour J', short_name: 'Jour J', lang: 'fr', start_url: lien, scope: base, display: 'standalone',
-    background_color: '#1b1d21', theme_color: '#1b1d21',
-    icons: [{ src: base + 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png' }],
-  }
-  document.querySelector('link[rel="manifest"]').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m))
+  document.querySelectorAll('link[rel="manifest"]').forEach((l) => l.remove())
 }
 function majInstallation() {
   const voir = !installee() && !masque('rg-jourj-installer-masque')
