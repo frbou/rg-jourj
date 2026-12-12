@@ -1,6 +1,6 @@
-# RG Jour J
+# RGtool Jour J
 
-App iPhone (web app hors connexion) compagnon de **RG**, l'application de régie générale.
+App iPhone (web app hors connexion) compagnon de **RGtool**, l'application de régie générale.
 
 - Journée du jour : heure, en cours, prochain, déroulé.
 - Main courante : messages horodatés par service et sévérité, saisis hors connexion.

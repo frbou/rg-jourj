@@ -20,7 +20,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: 
 .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
 .petit { font-size: 13px; color: var(--doux); }
 .accueil { text-align: center; margin-top: 30px; padding: 26px 20px; }
-.accueil .logo { width: 64px; height: 64px; border-radius: 16px; background: var(--accent); color: #fff; font-weight: 800; font-size: 26px; display: grid; place-items: center; margin: 0 auto 10px; }
+.accueil .logo { width: 64px; height: 64px; border-radius: 15px; display: block; margin: 0 auto 10px; }
 .accueil h1 { margin: 0 0 10px; }
 .bouton { display: block; width: 100%; text-align: center; border: 1px solid var(--ligne); background: var(--carte); color: var(--encre); border-radius: 12px; padding: 14px; font: inherit; font-weight: 600; margin-top: 10px; position: relative; overflow: hidden; }
 .bouton.principal { background: var(--accent); border-color: var(--accent); color: #fff; }

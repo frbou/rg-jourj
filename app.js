@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.4.3'
+const VERSION_APP = '1.5.0'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -219,7 +219,7 @@ async function synchroniser() {
   const fichier = new File([JSON.stringify(r.contenu, null, 1)], nom, { type: 'application/json' })
   try {
     if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-      await navigator.share({ files: [fichier], title: 'RG Jour J' })
+      await navigator.share({ files: [fichier], title: 'RGtool Jour J' })
     } else {
       const a = el('a', { href: URL.createObjectURL(fichier), download: nom })
       document.body.append(a)
@@ -366,7 +366,7 @@ function majTitre() {
     $('#projet-nom').textContent = d.projet.nom
     $('#jour-nom').textContent = d.titreJour
   } else {
-    $('#projet-nom').textContent = 'RG Jour J'
+    $('#projet-nom').textContent = 'RGtool Jour J'
     $('#jour-nom').textContent = 'Aucune journée chargée'
   }
 }
@@ -376,7 +376,7 @@ function afficher() {
   $('#vue-vide').hidden = !!(d || dispos)
   $('#onglets').hidden = !(d || dispos)
   document.querySelectorAll('#onglets button').forEach((b) => (b.hidden = !d && VUES_JOURNEE.includes(b.dataset.vue)))
-  $('#version').textContent = `RG Jour J ${VERSION_APP}` + (d ? ` · journée préparée le ${new Date(d.genere).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '')
+  $('#version').textContent = `RGtool Jour J ${VERSION_APP}` + (d ? ` · journée préparée le ${new Date(d.genere).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '')
   afficherDispos()
   if (!d && !dispos) {
     for (const id of VUES) $('#vue-' + id).hidden = true
