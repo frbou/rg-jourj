@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.9.0'
+const VERSION_APP = '1.9.1'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -374,7 +374,6 @@ let vue = 'maintenant'
 function changerVue(v) {
   if (!etat.donnees && VUES_JOURNEE.includes(v)) v = 'dispos'
   if (v === 'materiel' && !etat.donnees?.materiel?.lignes?.length) v = 'maintenant'
-  if (v === 'prets' && !etat.dispos?.parc) v = etat.donnees ? 'maintenant' : 'dispos'
   if (v !== 'prets') fermerCamera()
   vue = v
   document.querySelectorAll('#onglets button').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v))
@@ -405,7 +404,7 @@ function afficher() {
   const dispos = !!(etat.dispos || etat.options.length || etat.disposOuvert)
   $('#vue-vide').hidden = !!(d || dispos)
   $('#onglets').hidden = !(d || dispos)
-  document.querySelectorAll('#onglets button').forEach((b) => (b.hidden = (!d && VUES_JOURNEE.includes(b.dataset.vue)) || (b.dataset.vue === 'materiel' && !d?.materiel?.lignes?.length) || (b.dataset.vue === 'prets' && !etat.dispos?.parc)))
+  document.querySelectorAll('#onglets button').forEach((b) => (b.hidden = (!d && VUES_JOURNEE.includes(b.dataset.vue)) || (b.dataset.vue === 'materiel' && !d?.materiel?.lignes?.length)))
   $('#version').textContent = `RGtool Jour J ${VERSION_APP}` + (d ? ` · journée préparée le ${new Date(d.genere).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '')
   afficherDispos()
   afficherPrets()
@@ -830,7 +829,14 @@ function traiterCode(texte) {
 
 function afficherPrets() {
   const parc = etat.dispos?.parc
-  if (!parc) return
+  if (!parc) {
+    $('#prets-etat').textContent = ''
+    $('#pret-ouvert').hidden = true
+    $('#prets-liste').hidden = false
+    $('#prets-liste').replaceChildren(el('div', { class: 'carte' }, el('b', {}, 'Aucun matériel reçu'),
+      el('p', { class: 'petit' }, etat.dispos ? "Les dispos reçues ne contiennent pas de parc : dans RG (1.65 ou plus), Répertoire → Mon parc · prêts, ajoutez votre matériel. Il arrive ici avec les dispos (en ligne : dans les 2 minutes ; sinon 📱 Mes dispos → téléphone)." : "Dans RG, Répertoire → Mon parc · prêts, puis 📱 Mes dispos → téléphone (Bureau → Intermittence) : le parc et les prêts en cours arrivent avec les dispos.")))
+    return
+  }
   const liste = pretsEffectifs()
   $('#prets-etat').textContent = etat.pretsAEnvoyer ? '● à envoyer au Mac' : ''
   const p = liste.find((x) => x.id === etat.pretOuvert)
