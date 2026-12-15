@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.9.1'
+const VERSION_APP = '1.10.0'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -368,16 +368,20 @@ function planifierEnvoi() {
 }
 
 // ---------- Affichage ----------
-const VUES = ['maintenant', 'main', 'heures', 'materiel', 'contacts', 'dispos', 'prets']
+const VUES = ['vide', 'maintenant', 'main', 'heures', 'materiel', 'contacts', 'dispos', 'prets', 'outils']
 const VUES_JOURNEE = ['maintenant', 'main', 'heures', 'materiel', 'contacts']
 let vue = 'maintenant'
 function changerVue(v) {
+  const rien = !etat.donnees && !(etat.dispos || etat.options.length || etat.disposOuvert)
+  if (rien && v !== 'outils') v = 'vide'
+  if (!rien && v === 'vide') v = etat.donnees ? 'maintenant' : 'dispos'
   if (!etat.donnees && VUES_JOURNEE.includes(v)) v = 'dispos'
   if (v === 'materiel' && !etat.donnees?.materiel?.lignes?.length) v = 'maintenant'
   if (v !== 'prets') fermerCamera()
   vue = v
   document.querySelectorAll('#onglets button').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v))
   for (const id of VUES) $('#vue-' + id).hidden = id !== v
+  if (v === 'outils') window.afficherOutils?.()
   majTitre()
   window.scrollTo(0, 0)
 }
@@ -385,7 +389,10 @@ document.querySelectorAll('#onglets button').forEach((b) => b.addEventListener('
 
 function majTitre() {
   const d = etat.donnees
-  if (vue === 'prets') {
+  if (vue === 'outils') {
+    $('#projet-nom').textContent = 'Outils'
+    $('#jour-nom').textContent = 'Sûreté · SSIAP · DPS · dégagements'
+  } else if (vue === 'prets') {
     $('#projet-nom').textContent = 'Mon parc'
     $('#jour-nom').textContent = 'Prêts et locations'
   } else if (vue === 'dispos') {
@@ -402,18 +409,19 @@ function majTitre() {
 function afficher() {
   const d = etat.donnees
   const dispos = !!(etat.dispos || etat.options.length || etat.disposOuvert)
-  $('#vue-vide').hidden = !!(d || dispos)
-  $('#onglets').hidden = !(d || dispos)
-  document.querySelectorAll('#onglets button').forEach((b) => (b.hidden = (!d && VUES_JOURNEE.includes(b.dataset.vue)) || (b.dataset.vue === 'materiel' && !d?.materiel?.lignes?.length)))
+  const rien = !(d || dispos)
+  // Barre d'onglets toujours là (Outils en permanence) ; sans rien de chargé : Accueil + Outils
+  $('#onglets').hidden = false
+  document.querySelectorAll('#onglets button').forEach((b) => {
+    const v = b.dataset.vue
+    b.hidden = rien ? !['vide', 'outils'].includes(v) : v === 'vide' || (!d && VUES_JOURNEE.includes(v)) || (v === 'materiel' && !d?.materiel?.lignes?.length)
+  })
+  $('#onglets').classList.toggle('serre', [...document.querySelectorAll('#onglets button')].filter((b) => !b.hidden).length > 6)
   $('#version').textContent = `RGtool Jour J ${VERSION_APP}` + (d ? ` · journée préparée le ${new Date(d.genere).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '')
   afficherDispos()
   afficherPrets()
-  if (!d && !dispos) {
-    for (const id of VUES) $('#vue-' + id).hidden = true
-    majTitre()
-    return
-  }
   changerVue(vue)
+  if (rien) return
   if (!d) return
   afficherMaintenant()
   afficherSaisie()
