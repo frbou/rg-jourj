@@ -36,6 +36,8 @@ const el = (tag, attrs = {}, ...enfants) => {
   for (const e of enfants.flat()) if (e !== null && e !== undefined && e !== false) n.append(e.nodeType ? e : document.createTextNode(e))
   return n
 }
+// replaceChildren écrirait « null » pour une partie absente : on ne garde que les nœuds
+const remplir = (n, ...l) => n.replaceChildren(...l.flat().filter((x) => x !== null && x !== undefined && x !== false))
 const fr = (n, dec = 0) => (n === null || n === undefined || !isFinite(n) ? '—' : n.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }))
 const num = (v) => (v === '' || v === null || v === undefined ? null : Number(String(v).replace(',', '.')))
 const virgule = (v) => v.toFixed(2).replace('.', ',')
@@ -58,11 +60,11 @@ let resultats = () => {}
 function afficher() {
   const v = $('#vue-outils')
   if (!v) return
-  $('#outils-choix').replaceChildren(choix(OUTILS, st.outil, (id) => { st.outil = id; garder(); afficher() }, 2))
+  remplir($('#outils-choix'), choix(OUTILS, st.outil, (id) => { st.outil = id; garder(); afficher() }, 2))
   const corps = $('#outils-corps')
   const res = el('div', { class: 'res-outil' })
   const f = { surete, ssiap, dps, degagements }[st.outil] || surete
-  corps.replaceChildren(...f(res), res)
+  remplir(corps, ...f(res), res)
   resultats()
 }
 
@@ -79,7 +81,7 @@ function surete(res) {
   const fmt = (v) => (v === null ? '—' : s.cible === 'D' ? `${fr(v, 1)} min` : s.cible === 'F' ? `${v} file${v > 1 ? 's' : ''}` : `${fr(v)} pers.`)
   resultats = () => {
     const v = calc(t().avg)
-    res.replaceChildren(
+    remplir(res, 
       el('div', { class: 'gros-outil' }, el('span', { class: 'petit' }, CH.find((c) => c.id === s.cible).label + ' (moyen)'), el('b', {}, fmt(v))),
       v === null ? el('p', { class: 'petit' }, 'Renseignez les deux autres valeurs.') : null,
       el('div', { class: 'carte' }, ...O.SCENARIOS_SURETE.map((sc) => ligne(`${sc.icone} ${sc.label}`, `${fmt(calc(t()[sc.id]))} · ${t()[sc.id]} s/pers. · ${O.debitParHeure(t()[sc.id])} p/h`))),
@@ -105,7 +107,7 @@ function ssiap(res) {
   const questions = el('div')
   const majQuestions = () => {
     const c = cat()
-    questions.replaceChildren(
+    remplir(questions, 
       ...(ss.activite === 'spectacle' && c >= 2 && c <= 4
         ? [
             el('p', { class: 'petit' }, 'Espace scénique :'),
@@ -125,7 +127,7 @@ function ssiap(res) {
     }
     const r = O.serviceSSIAP(ss.jauge, O.configSSIAP(ss.scene, ss.decors), ss.activite)
     const tab = (l) => el('div', { class: 'carte' }, ...l.map((x) => el('div', { class: 'ligne-outil' }, el('b', {}, `${x.n || '—'} × ${x.qui}`), el('span', { class: 'petit' }, x.detail))))
-    res.replaceChildren(
+    remplir(res, 
       cat() ? el('div', { class: 'gros-outil' }, el('span', { class: 'petit' }, 'Catégorie (type L)'), el('b', {}, O.LIBELLE_CATEGORIE[cat()])) : el('p', { class: 'petit' }, 'Indiquez la jauge (effectif maximal admissible).'),
       r?.horsChamp ? el('p', { class: 'petit' }, "5e catégorie : l'article L 14 ne s'applique pas (dispositions PE).") : null,
       r?.choix ? el('p', { class: 'petit' }, "Choisissez l'espace scénique" + (ss.scene === 'integre' || ss.scene === 'adosse' ? ' et les décors.' : '.')) : null,
@@ -152,9 +154,9 @@ function dps(res) {
   const sel = (label, liste, cle) =>
     el('label', { class: 'champ-outil large' }, el('span', { class: 'petit' }, label), el('select', { onchange: (ev) => { d[cle] = Number(ev.target.value); garder(); resultats() } }, ...liste.map((o) => el('option', { value: o.v, ...(o.v === d[cle] ? { selected: 'selected' } : {}) }, `${virgule(o.v)} · ${o.label}`))))
   resultats = () => {
-    if (!(d.p1 > 0)) return res.replaceChildren(el('p', { class: 'petit' }, "Indiquez l'effectif du public."))
+    if (!(d.p1 > 0)) return remplir(res, el('p', { class: 'petit' }, "Indiquez l'effectif du public."))
     const r = O.calculDPS(d)
-    res.replaceChildren(
+    remplir(res, 
       el('div', { class: 'gros-outil n' + r.niveau }, el('span', { class: 'petit' }, `RIS ${fr(r.ris, 2)} · ${r.intervenants || 0} intervenant(s)`), el('b', {}, r.libelle)),
       el('div', { class: 'carte' }, ligne('Indice i = P2 + E1 + E2', virgule(r.i)), ligne('Effectif pondéré P', fr(r.P)), ligne('RIS = i × P ÷ 1 000', fr(r.ris, 3))),
       ...r.alertes.map((a) => el('p', { class: 'carte petit alerte-outil' }, '⚠ ' + a)),
@@ -176,8 +178,8 @@ function degagements(res) {
   const salles = st.salles
   resultats = () => {
     const g = O.degagementsEtablissement(salles.map((x) => ({ ...x, effectif: Number(x.effectif) || 0, niveau: Number(x.niveau) || 0 })))
-    if (!g.total) return res.replaceChildren(el('p', { class: 'petit' }, 'Indiquez l’effectif de chaque salle.'))
-    res.replaceChildren(
+    if (!g.total) return remplir(res, el('p', { class: 'petit' }, 'Indiquez l’effectif de chaque salle.'))
+    remplir(res, 
       el('div', { class: 'gros-outil' }, el('span', { class: 'petit' }, `Effectif total · ${O.LIBELLE_CATEGORIE[O.categorieTypeL(g.total)]} (type L)`), el('b', {}, `${fr(g.total)} pers.`)),
       el('h3', { class: 'titre-outil' }, "Sorties de l'établissement"),
       el('div', { class: 'carte' }, ligne('Dégagements', g.etablissement.texte), ligne('Répartition proposée', rep(g.etablissement)), ...g.etablissement.variantes.map((v) => ligne('Variante', v))),
