@@ -67,6 +67,10 @@ textarea { width: 100%; font: inherit; font-size: 16px; color: var(--encre); bac
 .onglets button span { font-size: 22px; line-height: 1.1; }
 .onglets button.actif { color: var(--accent); font-weight: 700; }
 .onglets.serre button { font-size: 9px; letter-spacing: -0.03em; line-height: 1.15; }
+/* Plus de 8 onglets : la barre défile */
+.onglets.defile { overflow-x: auto; scrollbar-width: none; }
+.onglets.defile::-webkit-scrollbar { display: none; }
+.onglets.defile button { flex: 0 0 60px; }
 .onglets.serre button span { font-size: 19px; }
 .voile { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; }
 .feuille { background: var(--bg); width: 100%; border-radius: 18px 18px 0 0; padding: 18px 16px calc(var(--bas) + 16px); }
@@ -244,3 +248,25 @@ select { font: inherit; font-size: 16px; color: var(--encre); background: var(--
 .salle-outil .lien-annuler { margin: 0; }
 .case-outil { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .case-outil input { width: auto; }
+
+/* Projets, to-do, notes */
+.edition-bur textarea, .edition-bur input, .edition-bur select, .ajout-bur input, .ajout-bur select, #bur-corps .champ-outil select { font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid var(--ligne); border-radius: 10px; background: var(--fond2); color: var(--encre); width: 100%; box-sizing: border-box; min-width: 0; }
+.edition-bur textarea { resize: vertical; }
+.edition-bur .actions { display: flex; gap: 8px; margin-top: 6px; }
+.ajout-bur { display: flex; flex-direction: column; gap: 8px; }
+.ligne-ajout { display: flex; gap: 6px; align-items: center; }
+.ligne-ajout select { flex: 1 1 40%; }
+.ligne-ajout input { flex: 1 1 35%; }
+.ligne-tache { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid var(--ligne); }
+.ligne-tache .coche { flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid var(--doux); background: none; color: #fff; font-weight: 800; font-size: 15px; padding: 0; }
+.ligne-tache.faite .coche { background: var(--ok); border-color: var(--ok); }
+.ligne-tache.faite .corps-tache span:first-child { text-decoration: line-through; color: var(--doux); }
+.corps-tache { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--encre); }
+.faites summary { padding: 10px 4px; }
+.carte.note-bur, .carte.projet-bur { display: block; width: 100%; text-align: left; font: inherit; color: inherit; }
+.note-bur .extrait { margin-top: 4px; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.projet-bur .tete { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.statut-bur { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--fond2); white-space: nowrap; }
+.statut-bur.s-encours { background: var(--accent-doux); color: var(--accent); }
+.statut-bur.s-confirme { background: #e3f3e8; color: var(--ok); }
+.statut-bur.s-option { background: #fdf1dc; color: #b7791f; }
