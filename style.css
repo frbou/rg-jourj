@@ -308,3 +308,18 @@ details.csg summary::-webkit-details-marker { display: none; }
 .csg-vu.complet { background: rgba(46,125,79,.25); }
 .csg-qui { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; opacity: .8; }
 .csg-qui .ok { color: var(--ok); opacity: 1; }
+
+/* Timers */
+.tm { display: flex; flex-direction: column; gap: 4px; }
+.tm .tm-lib { border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 16px; color: var(--encre); padding: 0; }
+.tm .tm-val { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -0.02em; }
+.tm.pause .tm-val { opacity: 0.5; }
+.tm.fini { border-color: #c0392b; background: rgba(192, 57, 43, 0.12); }
+.tm.fini .tm-val { color: #e0473a; animation: tm-clignote 1s steps(2, start) infinite; }
+@keyframes tm-clignote { to { visibility: hidden; } }
+.tm-barre { height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
+.tm-barre i { display: block; height: 100%; background: var(--accent); transition: width .25s linear; }
+.tm.fini .tm-barre i { background: #c0392b; }
+.tm-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.tm-actions .tm-suppr { margin-left: auto; }
+.tm-types, .tm-rapides { display: flex; gap: 6px; flex-wrap: wrap; }
