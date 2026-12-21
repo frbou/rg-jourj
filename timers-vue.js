@@ -135,7 +135,7 @@ function formulaire() {
     ? el('input', { id: 'tm-valeur', type: 'time', 'aria-label': 'Heure' })
     : st.type === 'rebours' ? el('input', { id: 'tm-valeur', inputmode: 'text', placeholder: 'Durée : 15, 1:30, 1h', 'aria-label': 'Durée' }) : null
   return el('form', { class: 'carte saisie', onsubmit: (e) => { e.preventDefault(); ajouter(st.type, $('#tm-valeur')?.value ?? null) } },
-    el('div', { class: 'tm-types' }, T.TYPES_TIMER.map((x) => el('button', { type: 'button', class: 'mini' + (st.type === x.id ? ' principal' : ''), onclick: () => { st.type = x.id; afficher() } }, x.label))),
+    el('div', { class: 'tm-types' }, T.TYPES_TIMER.map((x) => el('button', { type: 'button', class: 'mini' + (st.type === x.id ? ' principal' : ''), onclick: () => { st.type = x.id; afficher(true) } }, x.label))),
     el('input', { id: 'tm-libelle', maxlength: '80', placeholder: 'Libellé (Entracte, Portes…)', 'aria-label': 'Libellé' }),
     champ,
     el('button', { class: 'bouton principal', type: 'submit' }, '＋ Ajouter'),
@@ -144,11 +144,12 @@ function formulaire() {
 
 let formFait = false
 function afficher(refaireForm = false) {
+  // refaireForm : reconstruire la saisie (changement de type, après un ajout) ; sinon elle reste telle quelle
   const n = Date.now()
   const d = new Date(n)
   $('#tm-horloge').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
   $('#tm-liste').replaceChildren(...timers.map((t) => carte(t, n)))
-  if (!formFait || refaireForm !== false) {
+  if (!formFait || refaireForm) {
     // la saisie n'est reconstruite qu'au besoin (sinon le clavier se fermerait à chaque seconde)
     $('#tm-ajout').replaceChildren(formulaire())
     formFait = true
