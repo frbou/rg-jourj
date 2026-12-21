@@ -325,3 +325,6 @@ details.csg summary::-webkit-details-marker { display: none; }
 #vue-timers button { touch-action: manipulation; }
 .tm-actions .tm-suppr { margin-left: auto; }
 .tm-types, .tm-rapides { display: flex; gap: 6px; flex-wrap: wrap; }
+#tm-libelle, #tm-valeur { font: inherit; font-size: 18px; min-height: 50px; padding: 12px 14px; border: 1px solid var(--ligne); border-radius: 10px; background: var(--fond2); color: var(--encre); width: 100%; box-sizing: border-box; min-width: 0; -webkit-appearance: none; appearance: none; }
+#tm-valeur[type='time'] { text-align: left; }
+.tm-types .mini, .tm-rapides .mini { min-height: 44px; }
