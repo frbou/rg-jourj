@@ -315,11 +315,13 @@ details.csg summary::-webkit-details-marker { display: none; }
 .tm .tm-val { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -0.02em; }
 .tm.pause .tm-val { opacity: 0.5; }
 .tm.fini { border-color: #c0392b; background: rgba(192, 57, 43, 0.12); }
-.tm.fini .tm-val { color: #e0473a; animation: tm-clignote 1s steps(2, start) infinite; }
-@keyframes tm-clignote { to { visibility: hidden; } }
+/* pas de transition ni de visibility animée : Safari iPhone prendrait le toucher pour un survol (clic perdu) */
+.tm.fini .tm-val { color: #e0473a; animation: tm-pulse 1s ease-in-out infinite alternate; }
+@keyframes tm-pulse { from { color: #e0473a; } to { color: #7a1f17; } }
 .tm-barre { height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
-.tm-barre i { display: block; height: 100%; background: var(--accent); transition: width .25s linear; }
+.tm-barre i { display: block; height: 100%; background: var(--accent); }
 .tm.fini .tm-barre i { background: #c0392b; }
 .tm-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+#vue-timers button { touch-action: manipulation; }
 .tm-actions .tm-suppr { margin-left: auto; }
 .tm-types, .tm-rapides { display: flex; gap: 6px; flex-wrap: wrap; }

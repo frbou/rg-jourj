@@ -173,16 +173,20 @@ function tic() {
   for (const t of timers) {
     const c = document.querySelector(`.tm[data-id="${t.id}"]`)
     if (!c) continue
-    const etat = T.etatTimer(t, n)
-    c.className = `carte tm ${etat}`
-    c.querySelector('.tm-val').textContent = texte(t, n)
-    c.querySelector('.tm-sous').textContent = sous(t, n)
+    // le DOM n'est touché que si l'affichage change (moins de travail pendant un toucher sur iPhone)
+    const changer = (noeud, prop, v) => { if (noeud && noeud[prop] !== v) noeud[prop] = v }
+    changer(c, 'className', `carte tm ${T.etatTimer(t, n)}`)
+    changer(c.querySelector('.tm-val'), 'textContent', texte(t, n))
+    changer(c.querySelector('.tm-sous'), 'textContent', sous(t, n))
     const p = T.progression(t, n)
     const b = c.querySelector('.tm-barre i')
-    if (b && p !== null) b.style.width = p * 100 + '%'
+    if (b && p !== null) {
+      const w = (Math.round(p * 1000) / 10) + '%'
+      if (b.style.width !== w) b.style.width = w
+    }
   }
 }
-setInterval(tic, 250)
+setInterval(tic, 500)
 
 window.afficherTimers = () => { afficher(true); garderEcran(true) }
 window.quitterTimers = () => garderEcran(false)
