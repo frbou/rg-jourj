@@ -3,7 +3,7 @@
 // renvoyée au Mac par AirDrop (« Sync ») ou, si RG l'a activée, par la synchronisation
 // en ligne : contenus chiffrés de bout en bout (AES-256), illisibles pour le serveur.
 'use strict'
-const VERSION_APP = '1.17.3'
+const VERSION_APP = '1.17.4'
 const CLE = 'rg-jourj'
 
 // ---------- État (enregistré dans l'iPhone) ----------
@@ -51,7 +51,7 @@ const telLien = (t) => 'tel:' + String(t || '').replace(/[^\d+]/g, '')
 const nouvelId = (pre = 'jrn') => pre + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
 let minuterieToast = null
-window.toast = (t) => toast(t)
+// toast() est une fonction globale du script : déjà visible comme window.toast pour les modules (timers-vue.js)
 function toast(t) {
   const n = $('#toast')
   n.textContent = t
